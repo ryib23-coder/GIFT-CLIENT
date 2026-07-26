@@ -1376,7 +1376,7 @@ function renderDetail(){
     (function(){
       var comps=m.completions;
       if(!comps) return '';
-      var entries=Object.entries(comps).sort(function(a,b){return b[0].localeCompare(a[0]);}).slice(0,5);
+      var entries=Object.entries(comps).sort(function(a,b){return b[0].localeCompare(a[0]);}).slice(0,10);
       if(!entries.length) return '';
       var rows=entries.map(function(entry){
         var date=entry[0],c=entry[1];
@@ -1400,7 +1400,7 @@ function renderDetail(){
           +'</div>';
       }).join('');
       return '<div style="background:#111;border:1px solid #222;border-radius:14px;padding:14px 16px;margin:0 0 12px;">'
-        +'<div style="font-family:\'Space Mono\',monospace;font-size:11px;font-weight:700;color:#aaa;letter-spacing:1px;margin-bottom:10px;">RECENT WORKOUTS</div>'
+        +'<div style="font-family:\'Space Mono\',monospace;font-size:11px;font-weight:700;color:#aaa;letter-spacing:1px;margin-bottom:10px;">&#127947; CLIENT TRAINING LOG</div>'
         +rows
         +'</div>';
     }())+
@@ -1557,6 +1557,25 @@ function renderDetail(){
         '<button class="book-change" data-a="bk">Change</button>'+
       '</div>'+
     '</div>'+
+    // CUSTOM PROGRAMMING
+    (function(){
+      var nut = m.nutrition || {};
+      var hw = m.homework || '';
+      var hasNut = nut.calories||nut.protein||nut.carbs||nut.fat||nut.water;
+      var nutRows = '';
+      if(nut.calories) nutRows += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e1e1e;"><span style="font-size:12px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Calories</span><span style="font-size:14px;color:#e55a00;font-weight:800;">'+nut.calories+'</span></div>';
+      if(nut.protein) nutRows += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e1e1e;"><span style="font-size:12px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Protein</span><span style="font-size:14px;color:#5ce8a8;font-weight:800;">'+nut.protein+'g</span></div>';
+      if(nut.carbs) nutRows += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e1e1e;"><span style="font-size:12px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Carbs</span><span style="font-size:14px;color:#ffc107;font-weight:800;">'+nut.carbs+'g</span></div>';
+      if(nut.fat) nutRows += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e1e1e;"><span style="font-size:12px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Fat</span><span style="font-size:14px;color:#c4b5fd;font-weight:800;">'+nut.fat+'g</span></div>';
+      if(nut.water) nutRows += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e1e1e;"><span style="font-size:12px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Water</span><span style="font-size:14px;color:#6bb3ff;font-weight:800;">'+nut.water+' oz</span></div>';
+      var hwBlock = hw ? '<div style="background:rgba(92,232,168,0.05);border:1px solid rgba(92,232,168,0.2);border-radius:10px;padding:10px 12px;margin-top:'+(hasNut?'12px':'0')+'"><div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#5ce8a8;margin-bottom:5px;">&#128218; HOMEWORK</div><div style="font-size:13px;color:#ddd;line-height:1.6;white-space:pre-wrap;">'+esc(hw)+'</div></div>' : '';
+      var empty = !hasNut && !hw ? '<div style="font-size:13px;color:#555;font-style:italic;padding:4px 0;">No programming set yet.</div>' : '';
+      return '<div class="sec">'+
+        '<div class="sech">&#128203; Custom Programming <button class="addbtn" data-a="cp">&#9998; Edit</button></div>'+
+        (hasNut ? '<div style="margin-bottom:'+(hw?'12px':'0')+';">'+nutRows+'</div>' : '')+
+        hwBlock + empty +
+      '</div>';
+    }())+
     '<button class="delbtn" data-a="dm">&#128465; Remove Member</button>';
 
   // track selected day — if locked (within 5 min), pre-select next rotation day
@@ -1871,6 +1890,7 @@ function renderDetail(){
     if(a==="cadd") openCardioModal("add");
     else if(a==="csub") openCardioModal("sub");
     else if(a==="bk") openBookModal();
+    else if(a==="cp") openCustomProgramModal();
     else if(a==="open-warn") openWarnModal(sel);
     else if(a==="ai") openInjForm(null, sel);
     else if(a==="ei"){ var inj=dayInjuries(gm(),sel).find(function(i){return i.id===id;}); openInjForm(inj, sel); }
@@ -2050,6 +2070,51 @@ function openMemberForm(m){
       });
     }
   );
+}
+
+// ── CUSTOM PROGRAMMING MODAL ────────────────────────
+function openCustomProgramModal(){
+  var m = gm(); if(!m) return;
+  var nut = m.nutrition || {};
+  var hw = m.homework || '';
+  var html =
+    '<div style="font-size:16px;font-weight:800;margin-bottom:18px;">&#128203; Custom Programming</div>'+
+    '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#aaa;margin-bottom:10px;">Nutrition Targets</div>'+
+    '<div class="grid2">'+
+      '<div class="fg"><label>Calories</label><input id="cp-cal" type="number" value="'+(nut.calories||'')+'" placeholder="e.g. 2000"></div>'+
+      '<div class="fg"><label>Protein (g)</label><input id="cp-pro" type="number" value="'+(nut.protein||'')+'" placeholder="e.g. 150"></div>'+
+      '<div class="fg"><label>Carbs (g)</label><input id="cp-car" type="number" value="'+(nut.carbs||'')+'" placeholder="e.g. 200"></div>'+
+      '<div class="fg"><label>Fat (g)</label><input id="cp-fat" type="number" value="'+(nut.fat||'')+'" placeholder="e.g. 65"></div>'+
+      '<div class="fg"><label>Water (oz)</label><input id="cp-wat" type="number" value="'+(nut.water||'')+'" placeholder="e.g. 96"></div>'+
+    '</div>'+
+    '<div class="fg" style="margin-top:8px;"><label>&#128218; Trainer Homework</label>'+
+      '<textarea id="cp-hw" rows="4" placeholder="Assign homework, goals, or notes for this client...">'+esc(hw)+'</textarea>'+
+    '</div>'+
+    '<button class="fsave" id="cp-save" style="margin-top:8px;">Save Programming</button>'+
+    '<button class="fcancel" onclick="closeM()" style="margin-top:6px;">Cancel</button>';
+  $("modal").innerHTML = html;
+  $("mbg").classList.add("open");
+  $("cp-save").addEventListener("click", function(){
+    var mm = gm(); if(!mm) return;
+    var cal = parseInt($("cp-cal").value)||0;
+    var pro = parseInt($("cp-pro").value)||0;
+    var car = parseInt($("cp-car").value)||0;
+    var fat = parseInt($("cp-fat").value)||0;
+    var wat = parseInt($("cp-wat").value)||0;
+    var hwVal = ($("cp-hw").value||"").trim();
+    var newNut = {};
+    if(cal) newNut.calories = cal;
+    if(pro) newNut.protein  = pro;
+    if(car) newNut.carbs    = car;
+    if(fat) newNut.fat      = fat;
+    if(wat) newNut.water    = wat;
+    mm.nutrition = Object.keys(newNut).length ? newNut : undefined;
+    if(!mm.nutrition) delete mm.nutrition;
+    mm.homework = hwVal || undefined;
+    if(!mm.homework) delete mm.homework;
+    saveM(mm);
+    closeM();
+  });
 }
 
 // ── BOOK MODAL ──────────────────────────────────────
