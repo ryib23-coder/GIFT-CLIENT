@@ -560,16 +560,12 @@
     </div>
     <div class="login-card">
       <h2>WELCOME BACK</h2>
-      <p>Sign in to access your training program and track your progress.</p>
+      <p>Enter your member code to access your training program.</p>
       <div id="errorMsg" class="error-msg"></div>
-      <div class="field-row">
-        <div class="field"><label>First Name</label><input type="text" id="firstName" placeholder="Alex" autocomplete="given-name" autocapitalize="words"></div>
-        <div class="field"><label>Last Name</label><input type="text" id="lastName" placeholder="Johnson" autocomplete="family-name" autocapitalize="words"></div>
-      </div>
-      <div class="field"><label>Access Code</label><input type="password" id="accessCode" placeholder="••••" autocomplete="current-password" inputmode="numeric"></div>
+      <div class="field"><label>Member Code</label><input type="password" id="accessCode" placeholder="••••" autocomplete="current-password" inputmode="numeric" maxlength="6" style="letter-spacing:8px;font-size:28px;font-weight:800;text-align:center;padding:18px 12px;"></div>
       <button class="login-btn" onclick="handleLogin()">ENTER MY PORTAL →</button>
       <div class="login-divider">secure access</div>
-      <div style="font-size:12px;color:var(--muted);text-align:center;line-height:1.6;">Don't have an account?<br><span style="color:var(--orange);">Contact your GIFT trainer to get set up.</span></div>
+      <div style="font-size:12px;color:var(--muted);text-align:center;line-height:1.6;">Don't have a code?<br><span style="color:var(--orange);">Contact your GIFT trainer to get set up.</span></div>
     </div>
     <div class="login-footer"><span>GIFT FITNESS</span> · Client Portal v2.0</div>
   </div>
@@ -1575,19 +1571,19 @@ function _getCurrentDayPhase(d){
 }
 
 function handleLogin(){
-  const first=document.getElementById('firstName').value.trim();
-  const last=document.getElementById('lastName').value.trim();
   const code=document.getElementById('accessCode').value.trim();
   const err=document.getElementById('errorMsg');
   const btn=document.querySelector('.login-btn');
-  if(!first||!last||!code){err.textContent='Please fill in all fields.';err.classList.add('show');return;}
+  if(!code){err.textContent='Please enter your member code.';err.classList.add('show');return;}
   err.classList.remove('show');
   btn.textContent='LOADING...';btn.disabled=true;
-  const fullName=(first+' '+last).toLowerCase();
 
   function buildFromFb(d,key){
     const {day,phase:phaseStr}=_getCurrentDayPhase(d);
     const phase=parseInt((phaseStr||d.phase||'1').toString().replace(/\D/g,''))||1;
+    const nameParts=(d.name||'Member').split(' ');
+    const first=nameParts[0]||'Member';
+    const last=nameParts.slice(1).join(' ')||'';
     const m={first,last,code,phase,day,_fbId:d.id||key,
       nutrition:d.nutrition||{calories:2000,protein:150,carbs:200,fat:65,water:96}};
     ['onlineSession','cardioDebt','homework','messages','calisthenics',
@@ -1611,10 +1607,9 @@ function handleLogin(){
       if(snap.exists()){
         snap.forEach(child=>{
           const d=child.val();
-          if(d&&d.name&&d.name.toLowerCase()===fullName){
-            const memberCode=(d.accessCode||'0000').toString();
-            if(memberCode===code) found=buildFromFb(d,child.key);
-            return true;
+          if(d){
+            const memberCode=(d.accessCode||'').toString();
+            if(memberCode===code){found=buildFromFb(d,child.key);return true;}
           }
         });
       }
@@ -1659,7 +1654,7 @@ function handleLogin(){
           },15000);
         }
       }
-      else{err.textContent='Name or code not found. Check with your trainer.';err.classList.add('show');}
+      else{err.textContent='Code not found. Check with your trainer.';err.classList.add('show');}
     }).catch(()=>{
       resetBtn();
       err.textContent='Could not connect to server. Check your connection and try again.';
@@ -1679,7 +1674,7 @@ function logout(){
   if(window._syncPollInterval){clearInterval(window._syncPollInterval);window._syncPollInterval=null;}
   if(clientDb) try{clientDb.ref().off();}catch(e){}
   if(clientAuth) clientAuth.signOut().catch(()=>{});
-  ['firstName','lastName','accessCode'].forEach(id=>document.getElementById(id).value='');
+  const acEl=document.getElementById('accessCode');if(acEl)acEl.value='';
   show('loginScreen');
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('loginScreen').classList.contains('active'))handleLogin();});
