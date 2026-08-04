@@ -2831,109 +2831,212 @@ function openBirthdayList(){
 }
 
 // ── TRAINER GUIDE ──────────────────────────────────────
+var TRAINING_OPTIONS = [
+  { name: "Full Workout", desc: "Complete entire workout as written — all compound movements, all accessories, all calisthenics, all progressions. Recommended whenever time allows." },
+  { name: "2.0 Workout", desc: "Compound #1 (progressive overload) + Compound #2 (5×20 compound-style progression). Workout ends after these two movements." },
+  { name: "60-Minute Workout", desc: "Compound #1 + Compound #2 + One accessory movement + Calisthenics" },
+  { name: "40-Minute Workout", desc: "Compound #1 + Compound #2 + Calisthenics" }
+];
+
 var GUIDE_DATA = {
   "Legs": {
     color: "#ff7733",
     phases: [
-      { title: "Phase 1 — Transformer Only", exercises: [
-        "Transformer Bar Squat (progressive overload)",
-        "Low Box Squat — start 10 lbs, increase by 10s",
-        "Little Box Step-Ups — 5×20 alternating"
+      { title: "Phase 1 — Transformer Only", sections: [
+        { name: "Strength", exercises: [
+          "Transformer Bar Squat (progressive overload) — 10 reps",
+          "Goblet Squat (progressive overload) — 10 reps",
+          "Step-Ups — 5×20"
+        ]},
+        { name: "Calisthenics — Pull-Up Progression", exercises: [
+          "Hang",
+          "Neutral Grip Chin-Up",
+          "Chin-Up",
+          "Pull-Up → once pull-ups begin, add hanging leg raises after each set",
+          "At 7 clean pull-ups → discontinue leg raises"
+        ]}
       ]},
-      { title: "Phase 2 — Transformer / Straight Bar", exercises: [
-        "Transformer / Straight Bar (alternating — progressive overload)",
-        "Low Box Squat (increase by 10s)",
-        "Little Box Step-Ups — 5×20 alternating"
+      { title: "Phase 2 — Straight Bar Intro", sections: [
+        { name: "Strength", exercises: [
+          "Straight Bar Squat (progressive overload) — 10 reps  (straight bar only first 3 weeks, then alternate w/ Transformer)",
+          "Low Box Squat (progressive overload) — 10 reps",
+          "Little Box Step-Ups — 5×20"
+        ]},
+        { name: "Calisthenics — Pull-Up Progression", exercises: [
+          "Hang (build to 30-second hang)",
+          "Unilateral Hanging Leg Raises — 20 reps",
+          "Neutral Grip Chin-Up or Chin-Up (coach chooses appropriate progression)",
+          "Pull-Up → once pull-ups begin, add hanging leg raises after each set",
+          "At 7 clean pull-ups → discontinue leg raises"
+        ]}
       ]},
-      { title: "Phase 3", exercises: [
-        "Transformer / Straight Bar (alternating — progressive overload)",
-        "Sumo Squat (progressive overload)",
-        "DB Goblet Split Squat (progressive overload)"
+      { title: "Phase 3", sections: [
+        { name: "Strength", exercises: [
+          "Transformer Bar Squat (progressive overload) — 10 reps",
+          "Sumo Squat (progressive overload) — 10 reps",
+          "Goblet Split Squat (progressive overload) — 10 reps  [F: start 10 lb +5; M: start 20 lb +10, then +10 after 40 lb]"
+        ]},
+        { name: "Calisthenics — Pull-Up Progression", exercises: [
+          "Hang",
+          "Straight Leg Hanging Leg Raises — 20 reps",
+          "Neutral Grip Chin-Up or Chin-Up → Pull-Up",
+          "Continue leg raises after pull-up sets until 7 clean pull-ups achieved, then discontinue"
+        ]}
       ]},
-      { title: "Phase 4", exercises: [
-        "Transformer / Straight Bar (alternating — progressive overload)",
-        "Straight Bar Close-Stance Ballerina Squat",
-        "Medium Box Step-Ups — 5×20 alternating"
+      { title: "Phase 4", sections: [
+        { name: "Strength", exercises: [
+          "Straight Bar Squat (progressive overload) — 10 reps  (alternate w/ Transformer)",
+          "Straight Bar Ballerina Squat (progressive overload) — 10 reps",
+          "Medium Box Step-Ups — 5×20"
+        ]},
+        { name: "Calisthenics — Double Pull-Up Progression", exercises: [
+          "Pull-Up — 5×up to 10  |  Wide Grip Pull-Up — 3×up to 10  (min 3 weeks)",
+          "→ Sliding Pull-Up — 3×up to 10",
+          "→ Angled Pull-Up — 3×up to 10",
+          "→ Overhand Pull-Up Holds — 5 sets"
+        ]}
       ]},
-      { title: "Phase 5", exercises: [
-        "Transformer / Straight Bar (alternating — progressive overload)",
-        "Sumo Squat OR SSB Close-Stance Squat",
-        "Leg Extension — 3×20",
-        "Hamstring Curl — 3×20"
+      { title: "Phase 5", sections: [
+        { name: "Transformer Day", exercises: [
+          "Transformer Bar Squat (progressive overload) — 10 reps",
+          "Sumo Straight Bar Squat (progressive overload) — 10 reps",
+          "Goblet Split Squat — 3×10"
+        ]},
+        { name: "Ballerina Day", exercises: [
+          "Straight Bar Squat (progressive overload) — 10 reps",
+          "Ballerina Squat (Straight Bar or Transformer) (progressive overload) — 10 reps",
+          "Step-Ups — 5×20"
+        ]},
+        { name: "Accessories (Both Days)", exercises: [
+          "Hamstring Curls — 3×20",
+          "Leg Extensions (lean forward) — 3×20"
+        ]},
+        { name: "Calisthenics — Double Pull-Up Progression", exercises: [
+          "Pull-Up — 3×up to 10  |  Wide Grip Pull-Up — 5×up to 10  (min 3 weeks)",
+          "→ Sliding Pull-Up → Angled Pull-Up → Overhand Pull-Up Holds — 5 sets"
+        ]}
       ]},
-      { title: "Phase 6", exercises: [
-        "Transformer / Straight Bar (alternating — progressive overload)",
-        "Sumo Squat OR SSB Close-Stance Squat",
-        "DB Split Squat (Sumo or Ballerina) OR Medium Box Step-Up — 3×10",
-        "Leg Extension — 3×20",
-        "Hamstring Curl — 3×20"
+      { title: "Phase 6", sections: [
+        { name: "Transformer Day", exercises: [
+          "Transformer Bar Squat (progressive overload) — 10 reps",
+          "Sumo Straight Bar Squat (progressive overload) — 10 reps",
+          "G.I.F.T. Lunges — 3×10  [F: start 5 lb +5; M: start 10 lb +10]",
+          "Terminators (G.I.F.T. Staggered RDL) — 3×10  [F: start 5 lb +5; M: start 10 lb +10]"
+        ]},
+        { name: "Ballerina Day", exercises: [
+          "Straight Bar Squat (progressive overload) — 10 reps",
+          "Ballerina Squat (Straight Bar or Transformer) (progressive overload) — 10 reps",
+          "G.I.F.T. Step-Downs — 3 sets  (Small Box → Medium Box → Large Box)"
+        ]},
+        { name: "Accessories (Both Days)", exercises: [
+          "Hamstring Curls — 3×20",
+          "Leg Extensions (lean forward) — 3×20"
+        ]},
+        { name: "Calisthenics — Double Pull-Up Progression", exercises: [
+          "Pull-Up — 3×up to 10  |  Wide Grip Pull-Up — 3×up to 10  (min 3 weeks)",
+          "→ Sliding Pull-Up → Angled Pull-Up → Overhand Pull-Up Holds — 5 sets"
+        ]}
       ]},
-      { title: "Phase 7 (Advanced)", exercises: [
-        "Transformer / Straight Bar (alternating — progressive overload)",
-        "Ballerina SSB + Sumo Straight Bar (alternate movements)",
-        "GIFT Reverse Lunges — 3×20 OR Leslie Step-Downs — 3×10 each leg",
-        "Staggered Stance RDL — 10/15/20 lbs OR 10/20/30 lbs",
-        "Leg Extension — 3×20 (VMO emphasis)"
+      { title: "Phase 7 (Advanced)", sections: [
+        { name: "Strength", exercises: [
+          "Transformer Bar Squat (progressive overload) — 10 reps  (alternate w/ Straight Bar)",
+          "Straight Bar Front Squat (progressive overload) — 10 reps  ⚠ prioritize technique over load",
+          "Bulgarian Dumbbell Split Squat — 3×10  [F: start 10 lb +5 until 40, then +10; M: start 20 lb +10]",
+          "Back Extensions — 3 sets  (bodyweight only until technique mastered; since posterior chain is trained heavily on Back Day, only add resistance if bodyweight no longer challenging)",
+          "Leg Extensions (lean forward) — 3×20"
+        ]},
+        { name: "Calisthenics — Double Pull-Up Progression", exercises: [
+          "Pull-Up — 3×up to 10  |  Wide Grip Pull-Up — 3×up to 10",
+          "→ Sliding Pull-Up → Angled Pull-Up → Overhand Pull-Up Holds — 3 sets"
+        ]}
       ]}
     ]
   },
   "Chest": {
     color: "#ff7777",
     phases: [
-      { title: "Phase 1", exercises: [
-        "Incline DB Bench",
-        "Incline DB Bench (second exposure)",
-        "Flat DB Bench",
-        "Decline Fly — 5×20"
-      ]},
-      { title: "Phase 2", exercises: [
-        "Incline DB Bench",
-        "Flat DB Bench",
-        "Volume Work — 5×20"
-      ]},
-      { title: "Phase 3", note: "Barbell rotation: Incline 3→2→1 sessions, Flat 3→2→1 sessions.", exercises: [
-        "Incline DB Bench",
-        "Flat DB Bench",
-        "Barbell Bench (Incline or Flat — rotating)",
-        "Decline Fly",
-        "Calisthenics"
-      ]},
-      { title: "Phase 4", exercises: [
-        "Flat Barbell Bench",
-        "Incline Barbell Bench",
-        "Incline DB Bench",
-        "Decline Fly — 5×20"
-      ]},
-      { title: "Phase 5", exercises: [
-        "Incline Barbell Bench",
-        "Flat Barbell Bench",
-        "Flat DB Press",
-        "Decline Fly — 5×20"
-      ]},
-      { title: "Phase 6", sections: [
-        { name: "Main Lifts", exercises: [
-          "Flat Barbell Bench",
-          "Incline Barbell Bench",
-          "Decline Cable Press"
+      { title: "Phase 1", sections: [
+        { name: "Strength", exercises: [
+          "Incline Dumbbell Bench Press (progressive overload) — 10 reps",
+          "Flat Dumbbell Bench Press (progressive overload) — 10 reps",
+          "Cable Fly — 5×20"
         ]},
-        { name: "Calisthenics Finisher", exercises: [
-          "Dips — 3 sets (Hinged Dips → +10 Knee Raises → + Leg Raises)",
-          "Dragon Flags — 3 sets",
-          "Push-Ups — 3 sets (bench → hollow body → parallettes → pike push-up)"
+        { name: "Calisthenics — Core Progression", exercises: [
+          "Decline Sit-Ups — 5×up to 10 reps",
+          "→ Leg Raises → Dragon Flags → Bruce Lees"
         ]}
       ]},
-      { title: "Phase 7", sections: [
-        { name: "Main Lifts", exercises: [
-          "Incline Barbell Bench (progressive overload — 10 reps)",
-          "Flat Barbell Bench (progressive overload — 10 reps)",
-          "Arnold Pullover + Glute Bridge (progressive overload — 10 reps)",
-          "Flat DB Bench — 20 reps",
+      { title: "Phase 2", sections: [
+        { name: "Strength", exercises: [
+          "Incline Dumbbell Bench Press (progressive overload) — 10 reps",
+          "Flat Dumbbell Bench Press (progressive overload) — 10 reps",
+          "Volume Work — 5×20  (alternate Incline DB and Flat DB each workout)"
+        ]},
+        { name: "Calisthenics — Core Progression", exercises: [
+          "Decline Sit-Ups — 5×up to 10 reps",
+          "→ Leg Raises → Dragon Flags → Bruce Lees"
+        ]}
+      ]},
+      { title: "Phase 3", sections: [
+        { name: "Strength", exercises: [
+          "Incline Dumbbell Bench Press (progressive overload) — 10 reps",
+          "Flat Dumbbell Bench Press (progressive overload) — 10 reps",
+          "Barbell Bench Press (progressive overload) — 10 reps  (weeks 1–3: Incline Barbell; weeks 4–6: Flat Barbell)",
+          "Cable Fly — 5×20"
+        ]},
+        { name: "Calisthenics — Core Progression", exercises: [
+          "Decline Sit-Ups — 5×up to 10 reps",
+          "→ Leg Raises → Dragon Flags → Bruce Lees"
+        ]}
+      ]},
+      { title: "Phase 4", sections: [
+        { name: "Strength", exercises: [
+          "Flat Barbell Bench Press (progressive overload) — 10 reps",
+          "Incline Barbell Bench Press (progressive overload) — 10 reps",
+          "Incline Dumbbell Bench Press (progressive overload) — 10 reps",
+          "Cable Fly — 5×20"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Push-Up Progression: Bench → Floor → Hollow Body → Parallette Hollow Body → Pike Push-Up",
+          "Core: Leg Raises → Dragon Flags → Bruce Lees"
+        ]}
+      ]},
+      { title: "Phase 5", sections: [
+        { name: "Strength", exercises: [
+          "Incline Barbell Bench Press (progressive overload) — 10 reps",
+          "Flat Barbell Bench Press (progressive overload) — 10 reps",
+          "Flat Dumbbell Bench Press — 5×20",
+          "Decline Fly — 5×20"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Push-Up Progression: Bench → Floor → Hollow Body → Parallette Hollow Body → Pike Push-Up",
+          "Core: Leg Raises → Dragon Flags → Bruce Lees"
+        ]}
+      ]},
+      { title: "Phase 6", sections: [
+        { name: "Strength", exercises: [
+          "Flat Barbell Bench Press (progressive overload) — 10 reps",
+          "Incline Barbell Bench Press (progressive overload) — 10 reps",
+          "Decline Cable Press (progressive overload) — 10 reps"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Dip Progression: Dips → Hinged Dips → Hinged Dips + Knee Raises → Hinged Dips + Leg Raises",
+          "Core: Decline Sit-Ups → Leg Raises → Dragon Flags → Bruce Lees",
+          "Push-Ups: Bench → Floor → Hollow Body → Parallette → Pike"
+        ]}
+      ]},
+      { title: "Phase 7 (Advanced)", sections: [
+        { name: "Strength", exercises: [
+          "Incline Barbell Bench Press (progressive overload) — 10 reps",
+          "Flat Barbell Bench Press (progressive overload) — 10 reps",
+          "Arnold Pullover + Glute Bridge (progressive overload) — 10 reps  [F: 10→15→20 lb; M: 10→20→30→40 lb]",
+          "Flat Dumbbell Bench Press — 20 reps  [F: start 5 lb +5; M: start 10 lb +10]",
           "Underhand Incline Fly — 5×20"
         ]},
-        { name: "Calisthenics Finisher", exercises: [
-          "Dip Progression — 3 sets (Hinged → +Knee Raises → +Leg Raises)",
-          "Core Progression — 3 sets (Leg Raises → Dragon Flags → Bruce Lees)",
-          "Push-Up Progression — 3 sets (Bench → Floor → Hollow Body → Parallette → Pike)"
+        { name: "Calisthenics", exercises: [
+          "Dip Progression: Hinged Dips → Hinged Dips + Knee Raises → Hinged Dips + Leg Raises",
+          "Core: Decline Sit-Ups → Leg Raises → Dragon Flags → Bruce Lees",
+          "Push-Ups: Bench → Floor → Hollow Body → Parallette → Pike"
         ]}
       ]}
     ]
@@ -2941,116 +3044,184 @@ var GUIDE_DATA = {
   "Back": {
     color: "#6bb3ff",
     phases: [
-      { title: "Phase 1", exercises: [
-        "Trap Bar Deadlift (progressive overload)"
-      ]},
-      { title: "Phase 2", exercises: [
-        "Trap Bar Deadlift (progressive overload)",
-        "1-Arm Row (progressive overload)",
-        "Straight Bar Lat Pullover — 5×20"
-      ]},
-      { title: "Phase 3", note: "Must reach 275 lbs before progressing to 25-lb plates.", exercises: [
-        "Trap Bar Deadlift (progressive overload)",
-        "Hinge 1-Arm Row (progressive overload)",
-        "Neutral Grip Cable Row — 5×20"
-      ]},
-      { title: "Phase 4", sections: [
-        { name: "Main Session", exercises: [
-          "Conventional Deadlift (progressive overload)",
-          "Barbell Bent-Over Row (over/under) — 3×20",
-          "Close Grip Neutral Lat Pulldown — volume"
+      { title: "Phase 1", sections: [
+        { name: "Strength", exercises: [
+          "Trap Bar Deadlift (progressive overload)",
+          "1-Arm Dumbbell Row (progressive overload)",
+          "Straight Bar Lat Pullover — 5×20"
         ]},
-        { name: "2.0 Day", exercises: [
-          "Add Lat Pulldown",
-          "No back extensions"
+        { name: "Calisthenics", exercises: [
+          "Back Extensions (bodyweight) — 3×10",
+          "OR Hip Thrusts — 3 sets"
         ]}
       ]},
-      { title: "Phase 5", exercises: [
-        "Conventional Deadlift / Trap Bar (alternating)",
-        "T-Bar Row (middle — progressive overload)",
-        "Wide Lat Pulldown — volume"
+      { title: "Phase 2", sections: [
+        { name: "Strength", exercises: [
+          "Trap Bar Deadlift (progressive overload)",
+          "Hinge 1-Arm Dumbbell Row (progressive overload)",
+          "Neutral Grip Cable Row — 5×20"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Back Extensions (bodyweight) — 3×10",
+          "OR Hip Thrusts — 3 sets"
+        ]}
       ]},
-      { title: "Phase 6", exercises: [
-        "Conventional Deadlift / Trap Bar (alternating)",
-        "Sumo Deadlift",
-        "T-Bar Row (neutral, low — progressive overload)",
-        "Overhand Pull-Ups",
-        "Leg Raises (side by side)",
-        "Back Extensions OR DB Hip Thrusts (25/35/45 lbs × 20)"
+      { title: "Phase 3", sections: [
+        { name: "Strength", exercises: [
+          "Conventional Deadlift (progressive overload)",
+          "Barbell Bent-Over Row (progressive overload)",
+          "Close Neutral-Grip Lat Pulldown — 5×20"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Back Extensions (bodyweight) — 3×10",
+          "OR Hip Thrusts — 3 sets"
+        ]}
       ]},
-      { title: "Phase 7 (Advanced)", exercises: [
-        "Conventional Deadlift OR Trap Bar (progressive overload)",
-        "Deficit Deadlift (progressive overload)",
-        "Underhand Bent-Over Row (progressive overload)",
-        "Overhand Pull-Ups (hollow body) — 3 sets",
-        "Overhand Pull-Ups (wide, legs behind) — 3 sets",
-        "Hanging Knee Raises: 10 up / 5 left / 5 right"
+      { title: "Phase 4", sections: [
+        { name: "Strength", exercises: [
+          "Conventional Deadlift / Trap Bar Deadlift (progressive overload)",
+          "T-Bar Row (progressive overload)",
+          "Wide Grip Lat Pulldown — 5×20"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Hanging Knee Raises / Hanging Leg Raises — 3 sets",
+          "Back Extensions (bodyweight) — 3×10  OR  Hip Thrusts — 3 sets"
+        ]}
+      ]},
+      { title: "Phase 5", sections: [
+        { name: "Strength", exercises: [
+          "Conventional Deadlift / Trap Bar Deadlift (progressive overload)",
+          "Sumo Deadlift (progressive overload)",
+          "T-Bar Row (progressive overload)"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Pull-Ups — 3 sets",
+          "Side Leg Raises — 5 left / 5 right / 10 front",
+          "Back Extensions (bodyweight) — 3×10  OR  Hip Thrusts — 3 sets"
+        ]}
+      ]},
+      { title: "Phase 6", sections: [
+        { name: "Strength", exercises: [
+          "Conventional Deadlift / Trap Bar Deadlift (progressive overload)",
+          "Deficit Deadlift (progressive overload)",
+          "Underhand Bent-Over Row (progressive overload)"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Pull-Ups — 3 sets",
+          "Wide Grip Pull-Ups — 3 sets",
+          "Side Leg Raises — 5 left / 5 right / 10 front",
+          "Back Extensions (bodyweight) — 3×10  OR  Hip Thrusts — 3 sets"
+        ]}
+      ]},
+      { title: "Phase 7 (Advanced)", sections: [
+        { name: "Strength", exercises: [
+          "Conventional Deadlift / Trap Bar Deadlift (progressive overload)",
+          "Deficit Deadlift (progressive overload)",
+          "Underhand Bent-Over Row (progressive overload)"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Overhand Pull-Ups (Hollow Body) — 3 sets  (legs front, full hollow body)",
+          "Wide Grip Pull-Ups (Legs Behind) — 3 sets",
+          "Hanging Knee Raises — 10 up / 5 left / 5 right  — 3 sets"
+        ]}
       ]}
     ]
   },
   "Shoulders": {
     color: "#c4b5fd",
     phases: [
-      { title: "Day One — Instructional", sections: [
-        { name: "Female", exercises: [
-          "Standing DB Press — 10 → 15 → 20 lbs (3 sets each)",
-          "Optional barbell same day — switch to straight bar after 15 lbs",
-          "Lateral Raise — 5×20"
+      { title: "Phase 1", sections: [
+        { name: "Strength", exercises: [
+          "Standing Barbell OHP / Valor Bar OHP (progressive overload) — 10 reps  (Valor Bar for consistently lighter individuals)",
+          "Dumbbell Shoulder Press — 5×20  [F: 5→10→15→20→25→30→35→40 lb then +10s; M: 10→15→25→35→45 lb then +10s]",
+          "Lateral Raises — 5×20",
+          "Rear Delt Fly — 5×20"
         ]},
-        { name: "Male", exercises: [
-          "Standing Barbell OHP",
-          "Lateral Raise — 5×20"
+        { name: "Calisthenics — Push-Up Progression (5 sets)", exercises: [
+          "Mountain Climbers — 20  (or bench modified)",
+          "Bench Push-Ups → Floor Push-Ups → Parallette → Small Box → Medium Box → High Box"
         ]}
       ]},
-      { title: "Phase 1", exercises: [
-        "Standing Barbell Overhead Press (progressive overload)",
-        "Standing DB Press — 5×20",
-        "Lateral Raise — 5×20",
-        "Hinge Rear Delt Fly — 5×20"
+      { title: "Phase 2", sections: [
+        { name: "Strength", exercises: [
+          "Standing Barbell OHP / Valor Bar OHP (progressive overload) — 10 reps",
+          "Front Raises — 5×10",
+          "Lateral Raises — 5×20",
+          "Rear Delt Fly — 5×20"
+        ]},
+        { name: "Calisthenics — Push-Up Progression (5 sets)", exercises: [
+          "Mountain Climbers → Bench Push-Ups → Floor Push-Ups → Parallette → Small Box → Medium Box → High Box"
+        ]}
       ]},
-      { title: "Phase 2", exercises: [
-        "Overhead Press (any bar — progressive overload)",
-        "Front Raise — 10 lbs — 5×10",
-        "Lateral Raise — 5×20",
-        "Hinge Rear Delt Fly — 5×20"
+      { title: "Phase 3", sections: [
+        { name: "Strength", exercises: [
+          "Standing Barbell OHP / Valor Bar OHP (progressive overload) — 10 reps",
+          "Seated Dumbbell Press (progressive overload) — 10 reps  [F: 5→…→40 lb then +10s; M: 10→15→25→35→45 lb then +10s]",
+          "Lateral Raises (slight bend, relaxed shoulders) — 5×10",
+          "Rear Delt Row (progressive overload) — 5×10"
+        ]},
+        { name: "Calisthenics — Push-Up Progression (5 sets)", exercises: [
+          "Mountain Climbers → Bench Push-Ups → Floor Push-Ups → Parallette → Small Box → Medium Box → High Box"
+        ]}
       ]},
-      { title: "Phase 3", exercises: [
-        "Barbell Shoulder Press (progressive overload)",
-        "Seated DB Press (progressive overload)",
-        "Lateral Raise — 10 lbs — 5×10",
-        "Bent-Over Rear Delt Row"
+      { title: "Phase 4", sections: [
+        { name: "Strength", exercises: [
+          "Standing Barbell OHP / Valor Bar OHP (progressive overload) — 10 reps",
+          "Seated Barbell Overhead Press (progressive overload) — 10 reps",
+          "High-ROM Lateral Raises — 5×20",
+          "Rear Delt Fly Twist — 5×20"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Dip Progression (3×10): Dips → Hinged Dips → Dips + Knee Raises → Dips + Leg Raises",
+          "Push-Up Progression (3×10): Slider Push-Ups (replaces Parallette after High Box mastered)",
+          "Plank Progression (3 sets): Plank 60 sec → Reaching Plank → Ab Roll → Standing Ab Wheel"
+        ]}
       ]},
-      { title: "Phase 4", exercises: [
-        "Barbell Overhead Press (progressive overload)",
-        "Seated Barbell Overhead Press (progressive overload)",
-        "One-Arm High ROM Lateral Raise — 5×20",
-        "Rear Delt Fly w/ Twist — 5×20"
+      { title: "Phase 5", sections: [
+        { name: "Strength", exercises: [
+          "Standing Barbell OHP / Valor Bar OHP (progressive overload) — 10 reps",
+          "Seated Overhead Press (progressive overload) — 10 reps",
+          "Shrugs — 3×20",
+          "Lateral Twist — 3×10",
+          "Face Pulls — 3×20"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Dip Progression (3×10): Dips → Hinged Dips → Dips + Knee Raises → Dips + Leg Raises",
+          "Push-Up Progression (3×10): Slider Push-Ups",
+          "Plank Progression (3 sets): Plank 60 sec → Reaching Plank → Ab Roll → Standing Ab Wheel"
+        ]}
       ]},
-      { title: "Phase 5", exercises: [
-        "Barbell Overhead Press (progressive overload)",
-        "Seated Overhead Press (progressive overload)",
-        "Barbell Shrug — 3×20",
-        "Arm-Bent Lateral Raise w/ Twist — 3×10",
-        "Face Pull — 3×20"
+      { title: "Phase 6", sections: [
+        { name: "Strength", exercises: [
+          "Standing Barbell OHP / Valor Bar OHP (progressive overload) — 10 reps",
+          "Arnold Press (progressive overload) — 10 reps",
+          "Behind-the-Back Shrugs — 3×20",
+          "Around the World — 3×10",
+          "Pronated Lateral Row (progressive overload) — 3×10",
+          "Yoga Twist — 3×10",
+          "Rear Delt High Row (progressive overload) — 3×10",
+          "Underhand Rear Delt Fly — 3×10"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Dip Progression (3×10): Dips → Hinged Dips → Dips + Knee Raises → Dips + Leg Raises",
+          "Push-Up Progression (3×10): Slider Push-Ups",
+          "Plank Progression (3 sets): Plank 60 sec → Reaching Plank → Ab Roll → Standing Ab Wheel"
+        ]}
       ]},
-      { title: "Phase 6", exercises: [
-        "Barbell Overhead Press (progressive overload)",
-        "Seated Arnold Press (progressive overload)",
-        "Behind-the-Back Shrugs — 3×20",
-        "Around-the-World Front Raise — 3×10",
-        "Pronated Lateral Row — 3×10",
-        "Yoga Twist Raise — 3×10",
-        "Rear Delt High Row — 3×10",
-        "Underhand Rear Delt Fly — 3×10"
-      ]},
-      { title: "Phase 7", exercises: [
-        "Standing Barbell Overhead Press (progressive overload) — 10 reps",
-        "Standing Neutral-Grip Dumbbell Press (progressive overload) — 10 reps",
-        "Dumbbell Upright Rows (progressive overload) — 3×10",
-        "Dumbbell Shrugs (In Front) — 3×20",
-        "Underhand Around-the-World Lateral Raises — 3×10",
-        "Rear Delt Cable Cross (progressive overload) — 3×10",
-        "Calisthenics: Dip Progression (3×10) + Slider Push-Ups (3×10) + Plank Progression (3 sets)"
+      { title: "Phase 7 (Advanced)", sections: [
+        { name: "Strength", exercises: [
+          "Standing Barbell OHP / Valor Bar OHP (progressive overload) — 10 reps",
+          "Standing Neutral-Grip Dumbbell Press (progressive overload) — 10 reps",
+          "Dumbbell Upright Rows (progressive overload) — 3×10",
+          "Dumbbell Shrugs (In Front) — 3×20",
+          "Underhand Around-the-World Lateral Raises — 3×10",
+          "Rear Delt Cable Cross (progressive overload) — 3×10"
+        ]},
+        { name: "Calisthenics", exercises: [
+          "Dip Progression (3×10): Dips → Hinged Dips → Dips + Knee Raises → Dips + Leg Raises",
+          "Push-Up Progression (3×10): Slider Push-Ups",
+          "Plank Progression (3 sets): Plank 60 sec → Reaching Plank → Ab Roll → Standing Ab Wheel"
+        ]}
       ]}
     ]
   },
@@ -3103,75 +3274,90 @@ var GUIDE_DATA = {
     phases: [
       { title: "Phase 1", sections: [
         { name: "Biceps", exercises: [
-          "Side Curl (progressive overload) — one arm at a time, up to 30 lbs",
-          "Standing Hinged Preacher Curl — Inside Grip — 3×20",
-          "Standing Hinged Preacher Curl — Outside Grip — 3×20"
+          "Side Curl (progressive overload) — sets of 10  [F: start 10 lb +5; M: start 10 lb +5 until 30 lb, then +10]",
+          "EZ Bar Curl — Inside Grip 3×20",
+          "EZ Bar Curl — Outside Grip 3×20"
         ]},
         { name: "Triceps", exercises: [
-          "Dumbbell Tricep Kickbacks (progressive overload)",
-          "Long Rope Tricep Extension — 5×20"
+          "Dumbbell Kickbacks — 5×10",
+          "Rope Triceps Extension — 5×20"
+        ]},
+        { name: "Calisthenics — Core Progression (3 sets)", exercises: [
+          "Decline Sit-Ups → Leg Raises → Dragon Flags → Bruce Lees"
         ]}
       ]},
       { title: "Phase 2", sections: [
         { name: "Biceps", exercises: [
-          "Twist Curl (progressive overload) — up to ~30 lbs",
-          "Standing Hinged Upright Curl — Inside Grip — 3×20 (Multi-Grip Bar)",
-          "Standing Hinged Upright Curl — Outside Grip — 3×20 (Multi-Grip Bar)"
+          "Twist Curl (progressive overload) — sets of 10",
+          "Swiss Bar Hinged Curl — Inside Grip 3×20",
+          "Swiss Bar Hinged Curl — Outside Grip 3×20"
         ]},
         { name: "Triceps", exercises: [
-          "Overhead Dumbbell Tricep Extension (progressive overload)",
-          "Dumbbell EZ-Bar Inside Tricep Extensions — 5×20"
+          "Overhead Dumbbell Triceps Extension — Skull Crusher Style (progressive overload) — sets of 10",
+          "Dumbbell Triceps Extension — 5×20"
+        ]},
+        { name: "Calisthenics — Core Progression (3 sets)", exercises: [
+          "Decline Sit-Ups → Leg Raises → Dragon Flags → Bruce Lees"
         ]}
       ]},
       { title: "Phase 3", sections: [
         { name: "Biceps", exercises: [
-          "Hinged Barbell Curl — Inside Grip — 3×10",
-          "Midway Barbell Curl — 3×10",
-          "Hinged Upright Barbell Curl — Inside Grip — 3×10",
-          "Hammer Curl — 3×20 (10–20 lbs)"
+          "Hinged Barbell Curl (Standing position) — 3×20",
+          "Midway Barbell Curl (Leaning Back position) — 3×20",
+          "Upright Hinged Barbell Curl (Squat position) — 3×20",
+          "Hammer Curl — 3×20"
         ]},
         { name: "Triceps", exercises: [
-          "Overhead Dumbbell Tricep Extension (progressive overload)",
-          "Cable Straight-Bar Tricep Extension — 3×20",
-          "Single-Arm Lateral Tricep Extension — 3×20"
+          "Overhead Dumbbell Triceps Extension (Skull Crusher Style) — 3×20",
+          "Straight Bar Triceps Extension — 3×20",
+          "Side Triceps Extension — 3×20"
+        ]},
+        { name: "Calisthenics — Core Progression (3 sets)", exercises: [
+          "Decline Sit-Ups → Leg Raises → Dragon Flags → Bruce Lees"
         ]}
       ]},
-      { title: "Phase 4", sections: [
-        { name: "Biceps — Barbell Series", exercises: [
-          "Barbell Curl — Hinged — 3×10",
-          "Barbell Curl — Slight Hinge — 3×10",
-          "Barbell Curl — Upright Hinged — 3×10",
-          "Dumbbell Supinated Curl — Standing — 3×20"
+      { title: "Phase 4", note: "All biceps exercises performed in squat & hinge position", sections: [
+        { name: "Biceps", exercises: [
+          "Hinged Barbell Curl (Squat & Hinge position) — 3×20",
+          "Midway Barbell Curl (Squat & Hinge position) — 3×20",
+          "Upright Hinged Barbell Curl (Squat & Hinge position) — 3×20",
+          "Dumbbell Supinated Curl (progressive overload) — sets of 10"
         ]},
-        { name: "Triceps — Cable Series", exercises: [
-          "Tricep Pushdown (progressive overload) — Female: start 15 lbs +5, Male: start 25 lbs +10",
-          "Reverse Grip Pushdown — 3×20",
-          "Rope Tricep Extension — 3×20 (supinate top, pronate bottom)"
+        { name: "Triceps", exercises: [
+          "Close-Grip Pushdown (progressive overload) — sets of 10",
+          "Reverse-Grip Pushdown — 3×20",
+          "Rope Pushdown (Supination → Pronation) — 3×20"
+        ]},
+        { name: "Calisthenics — Core Progression (3 sets)", exercises: [
+          "Decline Sit-Ups → Leg Raises → Dragon Flags → Bruce Lees"
         ]}
       ]},
       { title: "Phase 5", sections: [
         { name: "Biceps", exercises: [
-          "Close-Grip Hinged Barbell Curl — 5×10",
-          "Behind-the-Back Cable Curl — 5×20 (Males up to 40 lbs by 10s, Females by 5s)"
+          "Close-Grip Curl — 5×10",
+          "Behind-the-Back Cable Curl — 5×20"
         ]},
         { name: "Triceps", exercises: [
-          "Rope Overhead Tricep Extension (progressive overload)",
-          "Single-Arm Reverse Extension — 3×20",
-          "Cross-to-Shoulder Single-Arm Cable Extension — 3×20"
+          "Overhead Triceps Extension from the Bottom (progressive overload) — sets of 10",
+          "Reverse-Grip Single-Arm Triceps Extension — 3×20",
+          "Cross-Body Triceps Extension — 3×20"
+        ]},
+        { name: "Calisthenics — Core Progression (3 sets)", exercises: [
+          "Decline Sit-Ups → Leg Raises → Dragon Flags → Bruce Lees"
         ]}
       ]},
       { title: "Phase 6", sections: [
         { name: "Biceps", exercises: [
-          "Downward-Facing Barbell Curl — 5×10 (hinge into position before beginning)",
-          "Behind-the-Back Supinated Curl (progressive overload) — hands fully supinated, lats keep arms behind body"
+          "Downward-Facing Barbell Curl — 5×10  (hinge into position before beginning)",
+          "Behind-the-Back Supinated Curl (progressive overload) — hands fully supinated, lats keep arms behind body, +10 lb each progression"
         ]},
         { name: "Triceps", exercises: [
           "Rope Triceps Extension from the Top (progressive overload) — sets of 10",
           "Cross-Body Triceps Extension — 3×20",
           "Reverse-Grip Pushdown — 3×20"
         ]},
-        { name: "Calisthenics", exercises: [
-          "Decline Sit-Ups → Leg Raises → Dragon Flags → Bruce Lees — 3 sets"
+        { name: "Calisthenics — Core Progression (3 sets)", exercises: [
+          "Decline Sit-Ups → Hanging Leg Raises → Dragon Flags → Bruce Lees"
         ]}
       ]}
     ]
@@ -3202,7 +3388,18 @@ function renderGuide(){
   var data = GUIDE_DATA[guideDay];
   var col = data.color;
   var content = $("guide-content");
-  content.innerHTML = data.phases.map(function(p){
+
+  var optHTML = "";
+  if(guideDay !== "Calisthenics"){
+    optHTML = '<div class="gphase" style="background:rgba(229,90,0,0.06);border:1px solid rgba(229,90,0,0.3);margin-bottom:8px;">'+
+      '<div class="gphase-title" style="color:#e55a00;font-size:11px;letter-spacing:1.5px;margin-bottom:8px;">🥋 G.I.F.T. MASTER PHASE SYSTEM — TRAINING OPTIONS</div>'+
+      TRAINING_OPTIONS.map(function(o){
+        return '<div style="margin:5px 0;font-size:12px;line-height:1.5;"><span style="color:#e55a00;font-weight:700;">'+o.name+'</span><span style="color:#888;"> — '+o.desc+'</span></div>';
+      }).join("")+
+    '</div>';
+  }
+
+  content.innerHTML = optHTML + data.phases.map(function(p){
     var exHTML = "";
     if(p.sections){
       exHTML = p.sections.map(function(s){
