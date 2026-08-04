@@ -2223,18 +2223,12 @@ function renderDetail(){
       var last = todayCIs[todayCIs.length-1];
       if(!confirm('Remove the '+esc(last.day)+' check-in for '+mm.name+'?')) return;
       mm.checkins = (mm.checkins||[]).filter(function(c){ return c.id!==last.id; });
-      members[mm.id] = mm;
-      renderDetail();
-      if(db) db.ref("members/"+mm.id).set(mm);
-      renderList();
+      saveM(mm);
     }
     else if(a==="del-checkin"){
       var mm = gm(); if(!mm) return;
       mm.checkins = (mm.checkins||[]).filter(function(c){ return c.id !== id; });
-      members[mm.id] = mm;
-      renderDetail();
-      if(db) db.ref("members/"+mm.id).set(mm);
-      renderList();
+      saveM(mm);
     }
     else if(a==="fix-checkin"){
       var mm = gm(); if(!mm) return;
