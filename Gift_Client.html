@@ -663,7 +663,7 @@
     <div class="day-icon" id="wkDayIcon">💪</div>
   </div>
   <div class="vol-row">
-    <div><div class="vol-label">TOTAL VOLUME</div><div class="vol-num" id="liveTotal">0 LBS</div></div>
+    <div><div class="vol-label">COMPOUND VOLUME</div><div class="vol-num" id="liveTotal">0 LBS</div></div>
     <div><div class="vol-label" style="text-align:right">SETS DONE</div><div class="vol-num" id="liveSets" style="text-align:right">0</div></div>
     <div class="vol-animal" id="liveAnimal">💪</div>
   </div>
@@ -2312,7 +2312,9 @@ document.getElementById('pickerOverlay').addEventListener('click',function(e){if
 document.getElementById('pickerTypeIn').addEventListener('input',function(){const v=parseFloat(this.value);if(!isNaN(v)&&v>0){pickerState.value=v;document.getElementById('pickerCurrent').textContent=v;markChips(v);}});
 
 function exVol(exId){return(setsData[exId]||[]).reduce((s,r)=>s+(parseFloat(r.reps)||0)*(parseFloat(r.weight)||0),0);}
-function totalVol(){return exercises.reduce((s,ex)=>s+exVol(ex.id),0);}
+const COMPOUND_KEYS=['squat','bench','press','lunge','deadlift',' rdl','row','pullover','hip thrust','back extension','step-up','step-down','step up','step down','bent-over'];
+function isCompound(name){const n=(name||'').toLowerCase();return COMPOUND_KEYS.some(k=>n.includes(k));}
+function totalVol(){return exercises.filter(ex=>isCompound(ex.name)).reduce((s,ex)=>s+exVol(ex.id),0);}
 function totalSets(){return exercises.reduce((s,ex)=>s+setsData[ex.id].filter(r=>r.reps!==''&&r.weight!=='').length,0);}
 function totalReps(){return exercises.reduce((s,ex)=>s+setsData[ex.id].reduce((a,r)=>a+(parseFloat(r.reps)||0),0),0);}
 function doneCount(){return exercises.filter(ex=>exVol(ex.id)>0).length;}
