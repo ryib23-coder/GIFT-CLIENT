@@ -1443,8 +1443,9 @@ function renderDetail(){
             return '<span style="display:inline-block;background:'+(s.done?'rgba(92,232,168,0.2)':'rgba(255,255,255,0.07)')+';border:1px solid '+(s.done?'rgba(92,232,168,0.5)':'#2a2a2a')+';border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:'+(s.done?'#5ce8a8':'#888')+';margin:2px;">'+
               (s.w!=='—'?s.w+' lbs':'—')+(s.r!=='—'?' × '+s.r:'')+'</span>';
           }).join('');
+          var swapNote = ex.swapped&&ex.origName ? '<span style="font-size:10px;color:#ffc107;font-weight:700;margin-left:5px;">↻ was: '+esc(ex.origName)+'</span>' : '';
           return '<div style="padding:6px 0;border-bottom:1px solid #1a1a1a;">'+
-            '<div style="font-size:12px;font-weight:700;color:#ddd;margin-bottom:4px;">'+esc(ex.name)+'</div>'+
+            '<div style="font-size:12px;font-weight:700;color:#ddd;margin-bottom:4px;">'+esc(ex.name)+swapNote+'</div>'+
             '<div>'+setChips+'</div>'+
           '</div>';
         }).join('');
@@ -1758,7 +1759,8 @@ function renderDetail(){
             var chips = ex.sets.map(function(set){
               return '<span style="display:inline-block;background:rgba(255,255,255,0.06);border:1px solid #2a2a2a;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:#aaa;margin:2px;">'+(set.w!=='—'?set.w+' lbs':'—')+(set.r!=='—'?' × '+set.r:'')+'</span>';
             }).join('');
-            return '<div style="padding:5px 0;border-bottom:1px solid #1e1e1e;"><div style="font-size:11px;font-weight:700;color:#ccc;margin-bottom:3px;">'+esc(ex.name)+'</div><div>'+chips+'</div></div>';
+            var swapTag = ex.swapped&&ex.origName ? ' <span style="font-size:10px;color:#ffc107;font-weight:700;">↻ was: '+esc(ex.origName)+'</span>' : '';
+            return '<div style="padding:5px 0;border-bottom:1px solid #1e1e1e;"><div style="font-size:11px;font-weight:700;color:#ccc;margin-bottom:3px;">'+esc(ex.name)+swapTag+'</div><div>'+chips+'</div></div>';
           }).join('');
         }
         return '<div style="background:#1a1a1a;border:1.5px solid #2a2a2a;border-radius:12px;margin-bottom:10px;overflow:hidden;">'+

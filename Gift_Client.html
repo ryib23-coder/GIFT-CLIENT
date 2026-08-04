@@ -587,7 +587,7 @@
     <div class="hero-tag">TODAY'S SESSION</div>
     <div class="hero-day" id="heroDay">CHEST DAY</div>
     <div class="hero-sub" id="heroSub">Phase 3 · Upper Body</div>
-    <button class="hero-btn" onclick="goToWorkout()">START WORKOUT ▶</button>
+    <button class="hero-btn" id="heroWorkoutBtn" onclick="goToWorkout()">START WORKOUT ▶</button>
     <div class="hero-streak">
       <div class="streak-num">🔥 7</div>
       <div class="streak-lbl">DAY STREAK</div>
@@ -1729,6 +1729,21 @@ function populateDash(m){
   const sEl=document.querySelector('.streak-num');
   if(sEl)sEl.textContent='🔥 '+streak;
   updateMsgPreview();
+  // Show "EDIT SESSION" if today's workout was already completed
+  const todayStr=new Date().toISOString().slice(0,10);
+  const todayDone=(m.completions||{})[todayStr];
+  const heroBtn=document.getElementById('heroWorkoutBtn');
+  if(heroBtn){
+    if(todayDone){
+      heroBtn.textContent='✏️ EDIT SESSION';
+      heroBtn.style.background='rgba(34,197,94,0.15)';
+      heroBtn.style.border='1.5px solid rgba(34,197,94,0.5)';
+      heroBtn.style.color='#22c55e';
+    } else {
+      heroBtn.textContent='START WORKOUT ▶';
+      heroBtn.style.background='';heroBtn.style.border='';heroBtn.style.color='#fff';
+    }
+  }
 }
 function goToDash(){_clearRestTimer();_hideRestBanner();show('dashScreen');updateDashPhase();}
 function goToWorkout(){
@@ -1743,11 +1758,24 @@ function goToWorkout(){
   } else {
     initWorkout(currentMember.day,`Phase ${currentMember.phase}`);
   }
+  // If today's workout was already completed, pre-load that data so client can edit it
+  const todayStr=new Date().toISOString().slice(0,10);
+  const todayDone=(currentMember.completions||{})[todayStr];
+  if(todayDone&&todayDone.exLog&&todayDone.exLog.length){
+    todayDone.exLog.forEach((exData,i)=>{
+      const ex=exercises[i]; if(!ex) return;
+      const sets=exData.sets||[];
+      if(sets.length){
+        setsData[ex.id]=sets.map(s=>({weight:s.w==='—'?'':String(s.w||''),reps:s.r==='—'?'':String(s.r||''),checked:!!s.done}));
+      }
+    });
+    renderWorkout(null); updateTotals();
+  }
   show('workoutScreen');
-  // Tell trainer a workout started
+  const dayLabel=tp?(tp.currentDay||''):currentMember.day||'';
   if(clientDb&&currentMember._fbId){
     clientDb.ref('members/'+currentMember._fbId+'/activeWorkout').set({
-      day:currentMember.day||'',
+      day:dayLabel,
       phase:currentMember.phase||1,
       startedAt:Date.now()
     }).catch(()=>{});
@@ -2243,6 +2271,7 @@ function _saveWkProgress(){
     const exLog=exercises.map(ex=>({
       name:ex.name,
       target:ex.target||'',
+      ...(ex.isSubbed&&ex.origName?{origName:ex.origName,swapped:true}:{}),
       sets:(setsData[ex.id]||[])
         .filter(s=>s.reps!==''||s.weight!==''||s.checked)
         .map(s=>({w:s.weight!==''?s.weight:'—',r:s.reps!==''?s.reps:'—',done:s.checked?1:0}))
@@ -2369,15 +2398,19 @@ function saveAndReturn(){
     // Notify trainer via Firebase
     if(currentMember?._fbId&&typeof clientDb!=='undefined'&&clientDb){
       const dateStr=new Date().toISOString().slice(0,10);
+      const tp2=getTrainerPlan(currentMember);
+      const savedDay=tp2?(tp2.currentDay||''):currentMember.day||'';
+      const savedPhase=tp2?(tp2.phase||1):currentMember.phase||1;
       const exLog=exercises.map(ex=>({
         name:ex.name,
         target:ex.target||'',
+        ...(ex.isSubbed&&ex.origName?{origName:ex.origName,swapped:true}:{}),
         sets:(setsData[ex.id]||[])
           .filter(s=>s.reps!==''||s.weight!==''||s.checked)
           .map(s=>({w:s.weight!==''?s.weight:'—',r:s.reps!==''?s.reps:'—',done:s.checked?1:0}))
       }));
       clientDb.ref('members/'+currentMember._fbId+'/completions/'+dateStr).set({
-        day:currentMember.day, phase:currentMember.phase||1,
+        day:savedDay, phase:savedPhase,
         vol:vol, sets:totalSets(), reps:totalReps(), ts:Date.now(),
         exLog:exLog
       }).catch(()=>{});
@@ -2453,6 +2486,26 @@ function showProgram(){
 }
 function renderProgram(){
   const history=loadHistory();const content=document.getElementById('programContent');content.innerHTML='';
+
+  // Show current program exercises at the top
+  const tp=getTrainerPlan(currentMember);
+  if(tp&&tp.days&&tp.days.length){
+    const curDayName=tp.currentDay||(tp.days[0]?tp.days[0].name:'');
+    const curDayData=(tp.days||[]).find(d=>d.name===curDayName)||tp.days[0];
+    if(curDayData){
+      const progBlock=document.createElement('div');
+      progBlock.style.cssText='background:#fff;border:1.5px solid #e0e0e0;border-radius:14px;margin:16px 16px 0;padding:14px;';
+      progBlock.innerHTML='<div style="font-size:10px;font-weight:800;letter-spacing:2px;color:var(--orange);text-transform:uppercase;margin-bottom:4px;">📋 YOUR PROGRAM</div>'+
+        '<div style="font-size:15px;font-weight:800;color:#222;margin-bottom:2px;">'+esc(tp.name)+'</div>'+
+        '<div style="font-size:12px;color:#888;margin-bottom:10px;">'+esc(curDayName)+(tp.phase?' · '+esc(tp.phase):'')+'</div>'+
+        (curDayData.exercises||[]).map(ex=>'<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eeeeee;">'+
+          '<div style="width:26px;height:26px;border-radius:7px;background:rgba(255,92,0,0.1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--orange);flex-shrink:0;">'+esc(String(ex.sets||3))+'</div>'+
+          '<div><div style="font-size:13px;font-weight:700;color:#222;">'+esc(ex.name)+'</div>'+(ex.target?'<div style="font-size:11px;color:#888;font-family:\'Space Mono\',monospace;">'+esc(ex.target)+'</div>':'')+'</div>'+
+        '</div>').join('');
+      content.appendChild(progBlock);
+      const spacer=document.createElement('div');spacer.style.height='14px';content.appendChild(spacer);
+    }
+  }
 
   // Firebase completions — session-by-session view
   const completions=currentMember&&currentMember.completions?currentMember.completions:{};
