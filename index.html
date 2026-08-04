@@ -1274,7 +1274,7 @@ function calisthenicsHTML(m){
 
 function switchDetTab(tab){
   detTab = tab;
-  ['main','calis'].forEach(function(k){
+  ['main','calis','history'].forEach(function(k){
     var el = document.getElementById('det-'+k+'-content');
     if(el) el.style.display = k===tab ? 'block' : 'none';
   });
@@ -1425,6 +1425,7 @@ function renderDetail(){
     '<div class="det-tab-row">'+
       '<button class="det-tab'+(detTab==='main'?' active':'')+'" data-tab="main" onclick="switchDetTab(\'main\')">OVERVIEW</button>'+
       '<button class="det-tab'+(detTab==='calis'?' active':'')+'" data-tab="calis" onclick="switchDetTab(\'calis\')">CALISTHENICS</button>'+
+      '<button class="det-tab'+(detTab==='history'?' active':'')+'" data-tab="history" onclick="switchDetTab(\'history\')">HISTORY</button>'+
     '</div>'+
     // MAIN TAB
     '<div id="det-main-content" style="display:'+(detTab==='main'?'block':'none')+';">'+
@@ -1741,6 +1742,40 @@ function renderDetail(){
         '<div class="sech">&#129304; Calisthenics</div>'+
         calisthenicsHTML(m)+
       '</div>'+
+    '</div>'+
+    '<div id="det-history-content" style="display:'+(detTab==='history'?'block':'none')+';padding:14px;">'+
+    (function(){
+      var comps = m.completions||{};
+      var entries = Object.entries(comps).sort(function(a,b){return b[0].localeCompare(a[0]);});
+      if(!entries.length) return '<div style="text-align:center;padding:40px 16px;color:#666;font-size:13px;">No workout history yet.</div>';
+      var dayColors = {Legs:'#ff7733',Chest:'#ff6666',Back:'#6bb3ff',Shoulders:'#c4b5fd',Arms:'#5ce8a8'};
+      return entries.map(function(pair){
+        var date=pair[0], s=pair[1];
+        var col = dayColors[s.day]||'#e55a00';
+        var exRows = '';
+        if(s.exLog&&s.exLog.length){
+          exRows = s.exLog.filter(function(ex){return ex.sets&&ex.sets.length;}).map(function(ex){
+            var chips = ex.sets.map(function(set){
+              return '<span style="display:inline-block;background:rgba(255,255,255,0.06);border:1px solid #2a2a2a;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:#aaa;margin:2px;">'+(set.w!=='—'?set.w+' lbs':'—')+(set.r!=='—'?' × '+set.r:'')+'</span>';
+            }).join('');
+            return '<div style="padding:5px 0;border-bottom:1px solid #1e1e1e;"><div style="font-size:11px;font-weight:700;color:#ccc;margin-bottom:3px;">'+esc(ex.name)+'</div><div>'+chips+'</div></div>';
+          }).join('');
+        }
+        return '<div style="background:#1a1a1a;border:1.5px solid #2a2a2a;border-radius:12px;margin-bottom:10px;overflow:hidden;">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid #2a2a2a;">'+
+            '<div>'+
+              '<div style="font-size:13px;font-weight:800;color:'+col+';">'+esc(s.day||'Workout')+'</div>'+
+              '<div style="font-size:11px;color:#555;margin-top:2px;">'+esc(date)+(s.phase?' · Phase '+esc(s.phase):'')+'</div>'+
+            '</div>'+
+            '<div style="text-align:right;">'+
+              '<div style="font-size:13px;font-weight:800;color:#ddd;">'+(s.vol?s.vol.toLocaleString()+' lbs':'')+'</div>'+
+              '<div style="font-size:11px;color:#555;">'+(s.sets?s.sets+' sets':'')+'</div>'+
+            '</div>'+
+          '</div>'+
+          (exRows ? '<div style="padding:8px 14px;">'+exRows+'</div>' : '')+
+        '</div>';
+      }).join('');
+    }())+
     '</div>';
 
   // track selected day — if locked (within 5 min), pre-select next rotation day

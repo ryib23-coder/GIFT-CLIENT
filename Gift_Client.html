@@ -2463,22 +2463,21 @@ function renderProgram(){
     content.appendChild(sessHdr);
     sessions.forEach(([date,s])=>{
       const card=document.createElement('div');
-      card.style.cssText='background:#111;border:1.5px solid #222;border-radius:14px;margin-bottom:10px;overflow:hidden;';
+      card.style.cssText='background:#ffffff;border:1.5px solid #e0e0e0;border-radius:14px;margin-bottom:10px;overflow:hidden;';
       const hdr=document.createElement('div');
-      hdr.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;';
-      const dayCol={'Legs':'#ff7733','Chest':'#ff7777','Back':'#6bb3ff','Shoulders':'#c4b5fd','Arms':'#5ce8a8'}[s.day]||'#e55a00';
-      hdr.innerHTML=`<div><div style="font-size:13px;font-weight:800;color:${dayCol};">${s.day||'Workout'}</div><div style="font-size:11px;color:#555;margin-top:2px;">${date}${s.phase?' · Phase '+s.phase:''}</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:800;color:#eee;">${s.vol?s.vol.toLocaleString()+' lbs':''}</div><div style="font-size:11px;color:#555;">${s.sets?s.sets+' sets':''}</div></div>`;
+      hdr.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:12px 14px;';
+      const dayCol={'Legs':'#ff7733','Chest':'#e55a00','Back':'#4a90d9','Shoulders':'#8b5cf6','Arms':'#16a34a'}[s.day]||'#e55a00';
+      hdr.innerHTML=`<div><div style="font-size:13px;font-weight:800;color:${dayCol};">${s.day||'Workout'}</div><div style="font-size:11px;color:#888;margin-top:2px;">${date}${s.phase?' · Phase '+s.phase:''}</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:800;color:#222;">${s.vol?s.vol.toLocaleString()+' lbs':''}</div><div style="font-size:11px;color:#888;">${s.sets?s.sets+' sets':''}</div></div>`;
       const body=document.createElement('div');
-      body.style.cssText='display:none;border-top:1px solid #eeeeee;padding:10px 14px;';
+      body.style.cssText='display:block;border-top:1px solid #eeeeee;padding:10px 14px;';
       if(s.exLog&&s.exLog.length){
         body.innerHTML=s.exLog.filter(ex=>ex.sets&&ex.sets.length).map(ex=>{
-          const chips=ex.sets.map(set=>`<span style="display:inline-block;background:rgba(255,255,255,0.06);border:1px solid #2a2a2a;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:#aaa;margin:2px;">${set.w!=='—'?set.w+' lbs':'—'}${set.r!=='—'?' × '+set.r:''}</span>`).join('');
+          const chips=ex.sets.map(set=>`<span style="display:inline-block;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:#444;margin:2px;">${set.w!=='—'?set.w+' lbs':'—'}${set.r!=='—'?' × '+set.r:''}</span>`).join('');
           return `<div style="padding:5px 0;border-bottom:1px solid #eeeeee;"><div style="font-size:12px;font-weight:700;color:#333;margin-bottom:4px;">${ex.name}</div><div>${chips}</div></div>`;
         }).join('');
       } else {
-        body.innerHTML='<div style="font-size:12px;color:#555;">No exercise detail recorded.</div>';
+        body.innerHTML='<div style="font-size:12px;color:#888;">No exercise detail recorded.</div>';
       }
-      hdr.addEventListener('click',()=>{body.style.display=body.style.display==='none'?'block':'none';});
       card.appendChild(hdr);card.appendChild(body);
       content.appendChild(card);
     });
