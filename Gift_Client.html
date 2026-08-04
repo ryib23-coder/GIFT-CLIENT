@@ -2456,7 +2456,46 @@ function showProgram(){
 }
 function renderProgram(){
   const history=loadHistory();const content=document.getElementById('programContent');content.innerHTML='';
-  if(!history.length){content.innerHTML=`<div class="pg-empty"><span class="pg-empty-icon">🏋️</span>No workouts logged yet.<br>Complete your first session<br>to see your history here.</div>`;return;}
+
+  // Firebase completions — session-by-session view
+  const completions=currentMember&&currentMember.completions?currentMember.completions:{};
+  const sessions=Object.entries(completions).sort((a,b)=>b[0].localeCompare(a[0]));
+  if(sessions.length){
+    const sessHdr=document.createElement('div');
+    sessHdr.innerHTML='<div style="font-size:11px;font-weight:800;letter-spacing:1px;color:#888;text-transform:uppercase;margin-bottom:10px;">📅 Past Sessions</div>';
+    content.appendChild(sessHdr);
+    sessions.forEach(([date,s])=>{
+      const card=document.createElement('div');
+      card.style.cssText='background:#111;border:1.5px solid #222;border-radius:14px;margin-bottom:10px;overflow:hidden;';
+      const hdr=document.createElement('div');
+      hdr.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;';
+      const dayCol={'Legs':'#ff7733','Chest':'#ff7777','Back':'#6bb3ff','Shoulders':'#c4b5fd','Arms':'#5ce8a8'}[s.day]||'#e55a00';
+      hdr.innerHTML=`<div><div style="font-size:13px;font-weight:800;color:${dayCol};">${s.day||'Workout'}</div><div style="font-size:11px;color:#555;margin-top:2px;">${date}${s.phase?' · Phase '+s.phase:''}</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:800;color:#eee;">${s.vol?s.vol.toLocaleString()+' lbs':''}</div><div style="font-size:11px;color:#555;">${s.sets?s.sets+' sets':''}</div></div>`;
+      const body=document.createElement('div');
+      body.style.cssText='display:none;border-top:1px solid #1a1a1a;padding:10px 14px;';
+      if(s.exLog&&s.exLog.length){
+        body.innerHTML=s.exLog.filter(ex=>ex.sets&&ex.sets.length).map(ex=>{
+          const chips=ex.sets.map(set=>`<span style="display:inline-block;background:rgba(255,255,255,0.06);border:1px solid #2a2a2a;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:#aaa;margin:2px;">${set.w!=='—'?set.w+' lbs':'—'}${set.r!=='—'?' × '+set.r:''}</span>`).join('');
+          return `<div style="padding:5px 0;border-bottom:1px solid #1a1a1a;"><div style="font-size:12px;font-weight:700;color:#ccc;margin-bottom:4px;">${ex.name}</div><div>${chips}</div></div>`;
+        }).join('');
+      } else {
+        body.innerHTML='<div style="font-size:12px;color:#555;">No exercise detail recorded.</div>';
+      }
+      hdr.addEventListener('click',()=>{body.style.display=body.style.display==='none'?'block':'none';});
+      card.appendChild(hdr);card.appendChild(body);
+      content.appendChild(card);
+    });
+    if(!history.length) return;
+    const divider=document.createElement('div');
+    divider.style.cssText='border-top:1px solid #1e1e1e;margin:16px 0 12px;';
+    const divLbl=document.createElement('div');
+    divLbl.style.cssText='font-size:11px;font-weight:800;letter-spacing:1px;color:#888;text-transform:uppercase;margin-bottom:10px;';
+    divLbl.textContent='📊 Exercise Progress';
+    content.appendChild(divider);content.appendChild(divLbl);
+  }
+
+  if(!history.length&&!sessions.length){content.innerHTML=`<div class="pg-empty"><span class="pg-empty-icon">🏋️</span>No workouts logged yet.<br>Complete your first session<br>to see your history here.</div>`;return;}
+  if(!history.length) return;
   const totalVolAll=history.reduce((s,e)=>s+e.totalVol,0);
   const bestMilestone=(()=>{for(let i=MILESTONES.length-1;i>=0;i--){if(history.some(e=>e.totalVol>=MILESTONES[i].lbs))return MILESTONES[i];}return null;})();
   const strip=document.createElement('div');strip.className='pg-summary-strip';
