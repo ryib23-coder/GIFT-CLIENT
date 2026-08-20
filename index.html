@@ -1076,7 +1076,11 @@ function getPhaseExerciseList(day, phase){
   // Extract exercises from match (handle both flat exercises and sections)
   var exes = [];
   if(match.exercises) exes = match.exercises;
-  else if(match.sections) match.sections.forEach(function(s){ (s.exercises||[]).forEach(function(e){ exes.push(e); }); });
+  else if(match.sections) match.sections.forEach(function(s){
+    if((s.name||'').toLowerCase().indexOf('calisthenics') < 0){
+      (s.exercises||[]).forEach(function(e){ exes.push(e); });
+    }
+  });
   // Strip trailing notes like "— 5×20" from names for cleaner dropdown labels
   return exes.map(function(e){ return e.split(" — ")[0].split(" (")[0].trim(); });
 }
@@ -3079,7 +3083,7 @@ var GUIDE_DATA = {
       ]},
       { title: "Phase 4", sections: [
         { name: "Strength", exercises: [
-          "Conventional Deadlift / Trap Bar Deadlift (progressive overload)",
+          "Conventional Deadlift (alternate w/ Trap Bar Deadlift each session) — progressive overload",
           "T-Bar Row (progressive overload)",
           "Wide Grip Lat Pulldown — 5×20"
         ]},
