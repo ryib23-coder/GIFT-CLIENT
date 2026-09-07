@@ -370,6 +370,13 @@ function goEnter(){
         if(curId && $("page-detail").style.display!=="none") renderDetail();
         checkBirthdays(members);
       }, function(){ dot("red"); });
+      db.ref("guideData").on("value", function(snap){
+        var gd = snap.val();
+        if(gd){
+          Object.keys(gd).forEach(function(day){ if(GUIDE_DATA[day]) GUIDE_DATA[day] = gd[day]; });
+        }
+        if($("page-guide").style.display!=="none") renderGuide();
+      });
     }catch(e){ dot("red"); }
   }, 100);
 }
@@ -525,7 +532,7 @@ function getNextBar(m, day, phase){
     return (m.lastLegsBar||"") === "Transformer Bar" ? "Straight Bar" : "Transformer Bar";
   }
   if(day==="Back"){
-    if(phaseNum(phase)<5) return null; // bar rotation starts at Phase 5
+    if(phaseNum(phase)<4) return null; // bar rotation starts at Phase 4
     return (m.lastBackBar||"") === "Trap Bar" ? "Straight Bar" : "Trap Bar";
   }
   return null;
@@ -1524,14 +1531,14 @@ function renderDetail(){
           }
           if(!isLegs && !isBack) return '<div class="ci-bar" id="ci-bar"></div>';
           if(isLegs && curPhaseNum<2) return '<div class="ci-bar" id="ci-bar"></div>';
-          if(isBack && curPhaseNum<5) return '<div class="ci-bar" id="ci-bar"></div>';
+          if(isBack && curPhaseNum<4) return '<div class="ci-bar" id="ci-bar"></div>';
           var autoBar = (function(){
             if(isLegs){
               if(curPhaseNum<2) return "Straight Bar";
               return (m.lastLegsBar||"")==="Transformer Bar" ? "Straight Bar" : "Transformer Bar";
             }
             if(isBack){
-              if(curPhaseNum<5) return "Straight Bar";
+              if(curPhaseNum<4) return "Straight Bar";
               return (m.lastBackBar||"")==="Trap Bar" ? "Straight Bar" : "Trap Bar";
             }
             return null;
@@ -1882,7 +1889,7 @@ function renderDetail(){
         wireBarSel();
       } else if(isLegs2||isBack2){
         if(isLegs2 && ph2Num<2){ ciBar.innerHTML=""; ciBar.style.display=""; }
-        else if(isBack2 && ph2Num<5){ ciBar.innerHTML=""; ciBar.style.display=""; }
+        else if(isBack2 && ph2Num<4){ ciBar.innerHTML=""; ciBar.style.display=""; }
         else {
           var opts2 = isLegs2 ? ['Transformer Bar','Straight Bar'] : ['Trap Bar','Straight Bar'];
           var autoBar2 = (function(){
@@ -1891,7 +1898,7 @@ function renderDetail(){
               if(ph2Num<2) return "Straight Bar";
               return ((mm2&&mm2.lastLegsBar)||"")==="Transformer Bar" ? "Straight Bar" : "Transformer Bar";
             }
-            if(ph2Num<5) return "Straight Bar";
+            if(ph2Num<4) return "Straight Bar";
             return ((mm2&&mm2.lastBackBar)||"")==="Trap Bar" ? "Straight Bar" : "Trap Bar";
           }());
           var todayUsedBar2 = (function(){
@@ -2356,7 +2363,7 @@ function renderDetail(){
       var cp2 = phaseNum(ci.phase||"");
       // guard: only open bar editor when this phase actually alternates bars
       if(ci.day==="Legs" && cp2<2) return;
-      if(ci.day==="Back" && cp2<5) return;
+      if(ci.day==="Back" && cp2<4) return;
       if(ci.day==="Chest" && cp2<4) return;
       if(ci.day==="Shoulders" && cp2<1) return;
       var barOpts;
@@ -3083,7 +3090,7 @@ var GUIDE_DATA = {
       ]},
       { title: "Phase 4", sections: [
         { name: "Strength", exercises: [
-          "Conventional Deadlift (alternate w/ Trap Bar Deadlift each session) — progressive overload",
+          "Conventional Deadlift / Trap Bar Deadlift (progressive overload)",
           "T-Bar Row (progressive overload)",
           "Wide Grip Lat Pulldown — 5×20"
         ]},
@@ -3370,11 +3377,13 @@ var GUIDE_DATA = {
 
 
 var guideDay = "Legs";
+var guideEditMode = false;
 
 function showGuide(){
   $("page-list").style.display = "none";
   $("page-detail").style.display = "none";
   $("page-guide").style.display = "block";
+  guideEditMode = false;
   renderGuide();
 }
 
@@ -3386,12 +3395,21 @@ function renderGuide(){
   tabs.addEventListener("click", function(e){
     var btn = e.target.closest(".gtab"); if(!btn) return;
     guideDay = btn.getAttribute("data-gday");
+    guideEditMode = false;
     renderGuide();
   });
 
   var data = GUIDE_DATA[guideDay];
   var col = data.color;
   var content = $("guide-content");
+
+  var toolbarHTML = '<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;">'+
+    (guideEditMode ?
+      '<button class="hbtn hbtn-g" id="guide-cancel-btn">Cancel</button>'+
+      '<button class="hbtn hbtn-o" id="guide-save-btn">&#128190; Save Changes</button>'
+      :
+      '<button class="hbtn hbtn-g" id="guide-edit-btn">&#9998; Edit Guide</button>')+
+  '</div>';
 
   var optHTML = "";
   if(guideDay !== "Calisthenics"){
@@ -3403,22 +3421,81 @@ function renderGuide(){
     '</div>';
   }
 
-  content.innerHTML = optHTML + data.phases.map(function(p){
-    var exHTML = "";
+  content.innerHTML = toolbarHTML + optHTML + data.phases.map(function(p, pi){
+    if(!guideEditMode){
+      var exHTML = "";
+      if(p.sections){
+        exHTML = p.sections.map(function(s){
+          return '<div class="gsub">'+s.name+'</div>'+
+            s.exercises.map(function(e){ return '<div class="gex">• '+e+'</div>'; }).join("");
+        }).join("");
+      } else {
+        exHTML = p.exercises.map(function(e){ return '<div class="gex">• '+e+'</div>'; }).join("");
+      }
+      return '<div class="gphase">'+
+        '<div class="gphase-title" style="color:'+col+'">'+p.title+'</div>'+
+        (p.note?'<div class="gphase-note">&#9888; '+p.note+'</div>':'')+
+        exHTML+
+      '</div>';
+    }
+    // Edit mode: render editable fields
+    var exRowHTML = function(e){
+      return '<div class="gedit-exrow" style="display:flex;gap:6px;margin-bottom:6px;align-items:center;">'+
+        '<input class="inp gedit-ex" style="margin-bottom:0;padding:8px 10px;font-size:13px;" value="'+esc(e)+'">'+
+        '<button type="button" class="gedit-rm" style="flex-shrink:0;width:32px;height:32px;border-radius:8px;background:#2a1414;border:1px solid #442020;color:#ff6b6b;font-size:16px;cursor:pointer;">&times;</button>'+
+      '</div>';
+    };
+    var bodyHTML;
     if(p.sections){
-      exHTML = p.sections.map(function(s){
-        return '<div class="gsub">'+s.name+'</div>'+
-          s.exercises.map(function(e){ return '<div class="gex">• '+e+'</div>'; }).join("");
+      bodyHTML = p.sections.map(function(s, si){
+        var listId = "gexlist-"+pi+"-"+si;
+        return '<div class="gedit-section">'+
+          '<input class="inp gedit-secname" style="margin-bottom:6px;padding:8px 10px;font-size:11px;font-weight:800;color:#e55a00;background:#161616;" value="'+esc(s.name)+'">'+
+          '<div class="gedit-exlist" id="'+listId+'">'+s.exercises.map(exRowHTML).join("")+'</div>'+
+          '<button type="button" class="gedit-add" data-target="'+listId+'" style="width:100%;padding:8px;border-radius:8px;background:#161616;border:1px dashed #333;color:#888;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:10px;">+ Add Exercise</button>'+
+        '</div>';
       }).join("");
     } else {
-      exHTML = p.exercises.map(function(e){ return '<div class="gex">• '+e+'</div>'; }).join("");
+      var listId = "gexlist-"+pi;
+      bodyHTML = '<div class="gedit-exlist" id="'+listId+'">'+(p.exercises||[]).map(exRowHTML).join("")+'</div>'+
+        '<button type="button" class="gedit-add" data-target="'+listId+'" style="width:100%;padding:8px;border-radius:8px;background:#161616;border:1px dashed #333;color:#888;font-size:12px;font-weight:700;cursor:pointer;">+ Add Exercise</button>';
     }
-    return '<div class="gphase">'+
-      '<div class="gphase-title" style="color:'+col+'">'+p.title+'</div>'+
-      (p.note?'<div class="gphase-note">&#9888; '+p.note+'</div>':'')+
-      exHTML+
+    return '<div class="gphase" data-editphase="'+pi+'">'+
+      '<input class="inp gedit-title" style="font-size:14px;font-weight:900;padding:10px 12px;color:'+col+';" value="'+esc(p.title)+'">'+
+      '<input class="inp gedit-note" placeholder="Note (optional)" style="font-size:12px;padding:8px 10px;color:#ffc107;" value="'+esc(p.note||"")+'">'+
+      bodyHTML+
     '</div>';
   }).join("");
+}
+
+function saveGuideEdits(){
+  var day = guideDay;
+  var data = GUIDE_DATA[day];
+  var content = $("guide-content");
+  var phaseEls = content.querySelectorAll(".gphase[data-editphase]");
+  var newPhases = Array.prototype.map.call(phaseEls, function(pe){
+    var title = (pe.querySelector(".gedit-title").value||"").trim();
+    var note = (pe.querySelector(".gedit-note").value||"").trim();
+    var phaseObj = { title: title };
+    if(note) phaseObj.note = note;
+    var secEls = pe.querySelectorAll(".gedit-section");
+    if(secEls.length){
+      phaseObj.sections = Array.prototype.map.call(secEls, function(se){
+        var name = (se.querySelector(".gedit-secname").value||"").trim();
+        var exercises = Array.prototype.map.call(se.querySelectorAll(".gedit-ex"), function(i){ return (i.value||"").trim(); }).filter(function(v){ return v; });
+        return { name: name, exercises: exercises };
+      });
+    } else {
+      phaseObj.exercises = Array.prototype.map.call(pe.querySelectorAll(".gedit-ex"), function(i){ return (i.value||"").trim(); }).filter(function(v){ return v; });
+    }
+    return phaseObj;
+  });
+  data.phases = newPhases;
+  guideEditMode = false;
+  if(db){
+    db.ref("guideData/"+day).set(data).catch(function(err){ console.error("Guide save failed:", err); alert("Save failed: "+err.message); });
+  }
+  renderGuide();
 }
 
 document.addEventListener("DOMContentLoaded", function(){
@@ -3427,11 +3504,33 @@ document.addEventListener("DOMContentLoaded", function(){
   $("guide-back-btn").addEventListener("click", function(){
     $("page-guide").style.display = "none";
     $("page-list").style.display = "block";
+    guideEditMode = false;
   });
   $("analytics-btn").addEventListener("click", showAnalytics);
   $("analytics-back-btn").addEventListener("click", function(){
     $("page-analytics").style.display = "none";
     $("page-list").style.display = "block";
+  });
+  $("guide-content").addEventListener("click", function(e){
+    if(e.target.closest("#guide-edit-btn")){ guideEditMode = true; renderGuide(); return; }
+    if(e.target.closest("#guide-cancel-btn")){ guideEditMode = false; renderGuide(); return; }
+    if(e.target.closest("#guide-save-btn")){ saveGuideEdits(); return; }
+    var addBtn = e.target.closest(".gedit-add");
+    if(addBtn){
+      var list = document.getElementById(addBtn.getAttribute("data-target"));
+      if(list){
+        var row = document.createElement("div");
+        row.className = "gedit-exrow";
+        row.style.cssText = "display:flex;gap:6px;margin-bottom:6px;align-items:center;";
+        row.innerHTML = '<input class="inp gedit-ex" style="margin-bottom:0;padding:8px 10px;font-size:13px;" placeholder="New exercise..." value="">'+
+          '<button type="button" class="gedit-rm" style="flex-shrink:0;width:32px;height:32px;border-radius:8px;background:#2a1414;border:1px solid #442020;color:#ff6b6b;font-size:16px;cursor:pointer;">&times;</button>';
+        list.appendChild(row);
+        row.querySelector("input").focus();
+      }
+      return;
+    }
+    var rmBtn = e.target.closest(".gedit-rm");
+    if(rmBtn){ rmBtn.closest(".gedit-exrow").remove(); return; }
   });
 });
 
