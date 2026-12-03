@@ -513,7 +513,7 @@ function saveDayAdjustment(m, day, exercise, equipment){
   adj[day] = adj[day]||{};
   if(equipment==="Default"){ delete adj[day][exercise]; } else { adj[day][exercise] = equipment; }
   m.dayAdjustments = adj;
-  saveM(m);
+  saveMQuiet(m);
 }
 
 function getNextBar(m, day, phase){
@@ -1562,10 +1562,10 @@ function renderDetail(){
         '<div style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:8px;">Last visit: '+(last?fmtD(last.date)+' — <b style="color:#fff">'+esc(last.day)+'</b>':'No visits yet')+'</div>'+
       p7SessionHTML(m, sel)+
       '</div>'+
-      '<div style="font-size:11px;color:#555;font-weight:700;margin-bottom:8px;margin-top:12px;">Select day — tap to quick check-in or use button below:</div>'+
-      '<div class="ov-row" id="ov-row">'+
-        DAYS.map(function(d){var btnSel=nd.recentLock?(d===ndNext.day):(d===sel);return '<button class="ov-btn'+(btnSel?' sel':'')+'" data-day="'+d+'">'+d+'</button>';}).join("")+
-      '</div>'+
+      '<div style="font-size:11px;color:#555;font-weight:700;margin-bottom:8px;margin-top:12px;">Select day to quick check-in:</div>'+
+      '<select class="inp" id="day-sel" style="margin:0 0 12px;">'+
+        DAYS.map(function(d){var dSel=nd.recentLock?(d===ndNext.day):(d===sel);return '<option value="'+d+'"'+(dSel?' selected':'')+'>'+d+'</option>';}).join("")+
+      '</select>'+
       '<button class="ci-btn" id="ci-btn"'+(nd.recentLock?' style="background:#2a2a2a;color:#e55a00;border:1.5px solid #e55a00;" disabled':'')+'>'+( nd.recentLock ? '&#10003; Checked In Today' : '&#10003; Check In Now')+'</button>'+
       (nd.recentLock ? '<button data-a="undo-checkin" class="btn-ghost" style="margin-top:6px;">&#8617; Undo Check-In</button>' : '')+
       (!nd.recentLock ? '<textarea id="ci-note-inp" placeholder="Quick session note... (optional)" rows="2" style="width:100%;background:rgba(255,255,255,0.04);border:1.5px solid #2a2a2a;border-radius:10px;color:#ccc;font-size:13px;padding:10px 12px;margin-top:8px;font-family:inherit;resize:none;box-sizing:border-box;display:block;"></textarea>' : '')+
@@ -1847,19 +1847,15 @@ function renderDetail(){
       if(ri>=0){
         rot[ri] = {day:rDay(rot[ri]), phase:rPhase(rot[ri]), bar:val};
         mm.rotation = rot;
-        saveM(mm);
+        saveMQuiet(mm);
       }
     });
   }
   wireBarSel();
 
-  // tap day button = highlight only, no check-in yet
-  $("ov-row").addEventListener("click", function(e){
-    var btn = e.target.closest(".ov-btn"); if(!btn) return;
-    var dayClicked = btn.getAttribute("data-day");
-    // highlight selected
-    $("ov-row").querySelectorAll(".ov-btn").forEach(function(b){b.classList.remove("sel");});
-    btn.classList.add("sel");
+  // pick day from dropdown = select only, no check-in yet
+  $("day-sel").addEventListener("change", function(){
+    var dayClicked = this.value;
     selDay = dayClicked;
     // update workout display
     $("ci-day").textContent = dayClicked;
@@ -2076,43 +2072,42 @@ function renderDetail(){
     });
   }
 
-  // Exercise adjustments toggle expand/collapse
-  var adjToggle = $("adj-toggle");
-  if(adjToggle){
-    adjToggle.addEventListener("click", function(){
-      var body = $("adj-body");
-      var arrow = $("adj-arrow");
-      if(!body) return;
-      var open = body.style.display !== "none";
-      body.style.display = open ? "none" : "block";
-      if(arrow) arrow.textContent = open ? "▼" : "▲";
-    });
-  }
-
-  // Second adj panel (under Notes)
-  var adjToggle2 = $("adj-toggle2");
-  if(adjToggle2){
-    adjToggle2.addEventListener("click", function(){
-      var body = $("adj-body2");
-      var arrow = $("adj-arrow2");
-      if(!body) return;
-      var open = body.style.display !== "none";
-      body.style.display = open ? "none" : "block";
-      if(arrow) arrow.textContent = open ? "▼" : "▲";
-    });
-  }
-
-  // Exercise adjustment dropdowns — save on change
-  var adjPanel = $("adj-panel");
-  if(adjPanel){
-    adjPanel.addEventListener("change", function(e){
+  // Exercise adjustments: toggle expand/collapse + save-on-change.
+  // Refreshes just this panel in place after a save (instead of the old
+  // full saveM()->renderDetail() reset) so the modified count/highlight
+  // update immediately without the panel collapsing or the page jumping.
+  function wireAdjPanel(suffix){
+    var panel = $("adj-panel"+suffix);
+    if(!panel) return;
+    var toggle = $("adj-toggle"+suffix);
+    var body = $("adj-body"+suffix);
+    var arrow = $("adj-arrow"+suffix);
+    if(toggle && body){
+      toggle.addEventListener("click", function(){
+        var open = body.style.display !== "none";
+        body.style.display = open ? "none" : "block";
+        if(arrow) arrow.textContent = open ? "▼" : "▲";
+      });
+    }
+    panel.addEventListener("change", function(e){
       var sel2 = e.target.closest("[data-adj-ex]"); if(!sel2) return;
       var ex = sel2.getAttribute("data-adj-ex");
       var eq = sel2.value;
-      var mm = gm(); if(!mm) return;
-      saveDayAdjustment(mm, sel, ex, eq);
+      var mmNow = gm(); if(!mmNow) return;
+      saveDayAdjustment(mmNow, sel, ex, eq);
+      var wasOpen = body.style.display !== "none";
+      var html = exerciseAdjHTML(gm(), sel, nd.phase);
+      if(suffix) html = html.replace('id="adj-panel"','id="adj-panel'+suffix+'"').replace('id="adj-toggle"','id="adj-toggle'+suffix+'"').replace('id="adj-body"','id="adj-body'+suffix+'"').replace('id="adj-arrow"','id="adj-arrow'+suffix+'"');
+      panel.outerHTML = html;
+      wireAdjPanel(suffix);
+      if(wasOpen){
+        var newBody = $("adj-body"+suffix); var newArrow = $("adj-arrow"+suffix);
+        if(newBody) newBody.style.display = "block";
+        if(newArrow) newArrow.textContent = "▲";
+      }
     });
   }
+  wireAdjPanel("2");
 
   // calisthenics step dropdowns
   var calisSec = $("calis-sec");
@@ -2128,18 +2123,7 @@ function renderDetail(){
       // Re-render exercise list in place without full page rebuild
       var newHTML = calisthenicsHTML(mm);
       calisSec.querySelector("div:not(.sech)") && (calisSec.innerHTML = '<div class="sech">&#129304; Calisthenics</div>'+newHTML);
-      saveM(mm);
-    });
-  }
-
-  var adjPanel2 = $("adj-panel2");
-  if(adjPanel2){
-    adjPanel2.addEventListener("change", function(e){
-      var sel2 = e.target.closest("[data-adj-ex]"); if(!sel2) return;
-      var ex = sel2.getAttribute("data-adj-ex");
-      var eq = sel2.value;
-      var mm = gm(); if(!mm) return;
-      saveDayAdjustment(mm, sel, ex, eq);
+      saveMQuiet(mm);
     });
   }
 
@@ -2510,6 +2494,14 @@ function saveM(m){
   if(db) db.ref("members/"+m.id).set(m).catch(function(err){ console.error("Firebase save failed:", err); alert("Save failed: " + err.message); });
   renderList();
   if(curId===m.id) renderDetail();
+}
+// Same as saveM but skips the full renderDetail() rebuild — use for
+// dropdown-driven saves on the detail page so open panels / selected
+// day don't reset while the trainer is mid-edit.
+function saveMQuiet(m){
+  members[m.id] = m;
+  if(db) db.ref("members/"+m.id).set(m).catch(function(err){ console.error("Firebase save failed:", err); alert("Save failed: " + err.message); });
+  renderList();
 }
 
 // ── MODAL ──────────────────────────────────────
